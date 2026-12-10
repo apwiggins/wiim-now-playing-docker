@@ -1,7 +1,7 @@
 SHELL := /bin/bash
 
-#PROJECT := wiimnowplaying-test
-PROJECT := wiimnowplaying
+# PROJECT := wiimnowplaying-test
+ PROJECT := wiimnowplaying
 REPOSITORY := apwiggins
 IMAGE := $(REPOSITORY)/$(PROJECT)
 
@@ -45,17 +45,14 @@ push_arm64: build_arm64
 
 # Create and push a multi-arch manifest for 'latest'
 manifest: push_arm64 push_amd64
-	docker manifest rm $(IMAGE):$(VERSION) || true
-	docker manifest rm $(IMAGE):latest || true
-	docker manifest create $(IMAGE):$(VERSION) \
-		--amend $(IMAGE):$(VERSION)-amd64 \
-		--amend $(IMAGE):$(VERSION)-arm64
-	docker manifest push $(IMAGE):$(VERSION)
-
-	docker manifest create $(IMAGE):latest \
-		--amend $(IMAGE):$(VERSION)-amd64 \
-		--amend $(IMAGE):$(VERSION)-arm64
-	docker manifest push $(IMAGE):latest
+	docker buildx imagetools create \
+		-t $(IMAGE):$(VERSION) \
+		$(IMAGE):$(VERSION)-amd64 \
+		$(IMAGE):$(VERSION)-arm64
+	docker buildx imagetools create \
+		-t $(IMAGE):latest \
+		$(IMAGE):$(VERSION)-amd64 \
+		$(IMAGE):$(VERSION)-arm64
 
 clean:
 	docker rmi -f \
